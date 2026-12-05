@@ -95,7 +95,7 @@ const login = async (req, res) => {
             email: normalizedEmail
         });
 
-        if (!user) {
+        if (!user || !user.password) {
             return res.status(401).json({
                 message: "Invalid email or password"
             });

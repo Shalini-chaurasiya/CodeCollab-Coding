@@ -18,8 +18,31 @@ const userSchema = new mongoose.Schema(
 
         password: {
             type: String,
-            required: true,
+            required() {
+                return !this.googleId && !this.githubId && !this.linkedinId;
+            },
             minlength: 6
+        },
+
+        googleId: {
+            type: String,
+            unique: true,
+            sparse: true,
+            select: false
+        },
+
+        githubId: {
+            type: String,
+            unique: true,
+            sparse: true,
+            select: false
+        },
+
+        linkedinId: {
+            type: String,
+            unique: true,
+            sparse: true,
+            select: false
         },
 
         resetPasswordToken: {
@@ -29,6 +52,18 @@ const userSchema = new mongoose.Schema(
         },
 
         resetPasswordExpires: {
+            type: Date,
+            default: null,
+            select: false
+        },
+
+        oauthExchangeToken: {
+            type: String,
+            default: null,
+            select: false
+        },
+
+        oauthExchangeExpiresAt: {
             type: Date,
             default: null,
             select: false

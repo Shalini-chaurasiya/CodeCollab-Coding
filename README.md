@@ -19,6 +19,15 @@ the frontend origin. Configure SMTP in the backend `.env` with `SMTP_HOST`,
 `SMTP_FROM` is optional and defaults to `SMTP_USER`. `SMTP_SECURE` is optional
 and defaults to secure SMTP on port 465. Reset links expire after 15 minutes.
 
+For social sign-in, configure the provider client IDs and secrets in
+`backend/.env`. Register these callback URLs with Google, GitHub, and LinkedIn:
+`http://localhost:5000/api/auth/oauth/google/callback`,
+`http://localhost:5000/api/auth/oauth/github/callback`, and
+`http://localhost:5000/api/auth/oauth/linkedin/callback`. Google credentials
+are required for Google; GitHub and LinkedIn each need their own OAuth app
+credentials. For deployment, set `BACKEND_URL` and `FRONTEND_URL` to the public
+origins and register the corresponding production callback URLs.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

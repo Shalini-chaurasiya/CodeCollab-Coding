@@ -11,6 +11,7 @@ function AuthModal({
   onLoginSuccess,
   initialScreen = "auth",
   initialResetToken = "",
+  initialNotice = "",
 }) {
   const isSignup = mode === "signup";
   const [form, setForm] = useState({ name: "", email: "", password: "" });
@@ -22,7 +23,7 @@ function AuthModal({
   });
   const [screen, setScreen] = useState(initialScreen);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(initialNotice);
   const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccessful, setIsSuccessful] = useState(false);
@@ -139,8 +140,9 @@ function AuthModal({
   };
 
   const handleSocialSignIn = (provider) => {
-    setNotice(`${provider} sign-in is not connected yet. OAuth needs to be configured in the backend.`);
-    setError("");
+    window.location.assign(
+      `${API_BASE_URL}/api/auth/oauth/${provider.toLowerCase()}`,
+    );
   };
 
   const handleSubmit = async (event) => {

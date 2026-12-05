@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, Code2, Menu, X } from "lucide-react";
 import Button from "./Button";
 import AuthModal from "./AuthModal";
@@ -6,17 +6,51 @@ import AuthModal from "./AuthModal";
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const getResetTokenFromLocation = () =>
   new URLSearchParams(window.location.search).get("resetToken") || "";
+const getOAuthCallbackFromLocation = () => {
+  const callback = new URLSearchParams(window.location.hash.slice(1));
+  return {
+    code: callback.get("oauthCode") || "",
+    error: callback.get("oauthError") || "",
+  };
+};
+const getOAuthErrorMessage = (code) => {
+  const messages = {
+    google_not_configured: "Google sign-in is not configured on the backend.",
+    github_not_configured: "GitHub sign-in is not configured on the backend.",
+    linkedin_not_configured: "LinkedIn sign-in is not configured on the backend.",
+    google_cancelled: "Google sign-in was cancelled.",
+    github_cancelled: "GitHub sign-in was cancelled.",
+    linkedin_cancelled: "LinkedIn sign-in was cancelled.",
+    invalid_oauth_state: "The sign-in request expired. Please try again.",
+    provider_not_supported: "That sign-in provider is not supported.",
+  };
+  return Object.hasOwn(messages, code)
+    ? messages[code]
+    : code
+      ? "Social sign-in failed. Please try again."
+      : "";
+};
 
 function Navbar() {
+  const [oauthCallback] = useState(getOAuthCallbackFromLocation);
+  const oauthExchangeStarted = useRef(false);
+  const initialResetToken = getResetTokenFromLocation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [authOpen, setAuthOpen] = useState(() => Boolean(getResetTokenFromLocation()));
+  const [authOpen, setAuthOpen] = useState(() =>
+    Boolean(initialResetToken || oauthCallback.error),
+  );
   const [authMode, setAuthMode] = useState(() =>
-    getResetTokenFromLocation() ? "login" : "signup",
+    initialResetToken || oauthCallback.code || oauthCallback.error
+      ? "login"
+      : "signup",
   );
   const [authInitialScreen, setAuthInitialScreen] = useState(() =>
-    getResetTokenFromLocation() ? "reset-password" : "auth",
+    initialResetToken ? "reset-password" : "auth",
   );
-  const [authResetToken, setAuthResetToken] = useState(getResetTokenFromLocation);
+  const [authResetToken, setAuthResetToken] = useState(initialResetToken);
+  const [authInitialNotice, setAuthInitialNotice] = useState(() =>
+    getOAuthErrorMessage(oauthCallback.error),
+  );
   const [signupAvailable, setSignupAvailable] = useState(true);
   const [loggedInUser, setLoggedInUser] = useState(null);
   const [isRestoringSession, setIsRestoringSession] = useState(true);
@@ -34,6 +68,53 @@ function Navbar() {
       `${url.pathname}${url.search}${url.hash}`,
     );
   }, []);
+
+  useEffect(() => {
+    if (!oauthCallback.code && !oauthCallback.error) return undefined;
+
+    const url = new URL(window.location.href);
+    url.hash = "";
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}`,
+    );
+
+    if (!oauthCallback.code) return undefined;
+    if (oauthExchangeStarted.current) return undefined;
+    oauthExchangeStarted.current = true;
+
+    const exchangeOAuthCode = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/auth/oauth/exchange`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: oauthCallback.code }),
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.token || !data.user) {
+          throw new Error(data.message || "Unable to complete social sign-in.");
+        }
+
+        window.sessionStorage.setItem("token", data.token);
+        setLoggedInUser(data.user);
+        setAuthOpen(false);
+      } catch (error) {
+        console.error("Social sign-in could not be completed:", error);
+        setAuthMode("login");
+        setAuthInitialScreen("auth");
+        setAuthInitialNotice(
+          "Could not complete social sign-in. Please try again.",
+        );
+        setAuthOpen(true);
+      } finally {
+        setIsRestoringSession(false);
+      }
+    };
+
+    exchangeOAuthCode();
+  }, [oauthCallback]);
 
   useEffect(() => {
     let isMounted = true;
@@ -65,7 +146,7 @@ function Navbar() {
       } catch (error) {
         console.error("Unable to restore the login session.", error);
       } finally {
-        if (isMounted) setIsRestoringSession(false);
+        if (isMounted && !oauthCallback.code) setIsRestoringSession(false);
       }
     };
 
@@ -73,7 +154,7 @@ function Navbar() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [oauthCallback.code]);
 
   const handleLogout = useCallback(() => {
     try {
@@ -90,6 +171,7 @@ function Navbar() {
     setAuthMode(mode);
     setAuthInitialScreen("auth");
     setAuthResetToken("");
+    setAuthInitialNotice("");
     setAuthOpen(true);
   };
 
@@ -195,7 +277,7 @@ function Navbar() {
       </nav>
 
       <AuthModal
-        key={authMode}
+        key={`${authMode}-${authInitialScreen}-${authInitialNotice}`}
         mode={authMode}
         isOpen={authOpen}
         onClose={closeAuth}
@@ -203,6 +285,7 @@ function Navbar() {
         onLoginSuccess={handleLoginSuccess}
         initialScreen={authInitialScreen}
         initialResetToken={authResetToken}
+        initialNotice={authInitialNotice}
       />
     </>
   );
