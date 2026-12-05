@@ -19,7 +19,7 @@ const userSchema = new mongoose.Schema(
         password: {
             type: String,
             required() {
-                return !this.googleId && !this.githubId && !this.linkedinId;
+                return !this.googleId && !this.githubId;
             },
             minlength: 6
         },
@@ -32,13 +32,6 @@ const userSchema = new mongoose.Schema(
         },
 
         githubId: {
-            type: String,
-            unique: true,
-            sparse: true,
-            select: false
-        },
-
-        linkedinId: {
             type: String,
             unique: true,
             sparse: true,

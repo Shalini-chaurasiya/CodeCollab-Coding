@@ -399,7 +399,7 @@ function AuthModal({
                 : "Sign in to continue to CodeCollab."}
             </p>
 
-            <div className="mt-6 grid grid-cols-3 gap-3">
+            <div className="mt-6 grid grid-cols-2 gap-3">
               <SocialButton
                 label="Google"
                 onClick={() => handleSocialSignIn("Google")}
@@ -411,12 +411,6 @@ function AuthModal({
                 onClick={() => handleSocialSignIn("GitHub")}
               >
                 <GitHubIcon />
-              </SocialButton>
-              <SocialButton
-                label="LinkedIn"
-                onClick={() => handleSocialSignIn("LinkedIn")}
-              >
-                <LinkedInIcon />
               </SocialButton>
             </div>
 
@@ -583,18 +577,6 @@ function GitHubIcon() {
       className="h-5 w-5 fill-white"
     >
       <path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.14.68-3.8-1.33-3.8-1.33-.5-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.62 1.22 3.26.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.57 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.64 0c2.15-1.45 3.1-1.15 3.1-1.15.62 1.55.23 2.69.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.33-2.63 5.28-5.14 5.56.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z" />
-    </svg>
-  );
-}
-
-function LinkedInIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5">
-      <rect width="24" height="24" rx="4" fill="#0A66C2" />
-      <path
-        fill="#fff"
-        d="M7.1 9.2H4.4v10.1h2.7V9.2ZM5.75 4.7a1.57 1.57 0 1 0 0 3.14 1.57 1.57 0 0 0 0-3.14ZM19.6 13.5c0-3.05-1.63-4.47-3.8-4.47a3.28 3.28 0 0 0-2.96 1.63V9.2h-2.7v10.1h2.7v-5c0-1.32.25-2.6 1.9-2.6 1.63 0 1.65 1.52 1.65 2.69v4.91h2.7l.51-5.8Z"
-      />
     </svg>
   );
 }

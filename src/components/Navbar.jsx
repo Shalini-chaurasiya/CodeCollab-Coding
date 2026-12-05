@@ -17,10 +17,8 @@ const getOAuthErrorMessage = (code) => {
   const messages = {
     google_not_configured: "Google sign-in is not configured on the backend.",
     github_not_configured: "GitHub sign-in is not configured on the backend.",
-    linkedin_not_configured: "LinkedIn sign-in is not configured on the backend.",
     google_cancelled: "Google sign-in was cancelled.",
     github_cancelled: "GitHub sign-in was cancelled.",
-    linkedin_cancelled: "LinkedIn sign-in was cancelled.",
     invalid_oauth_state: "The sign-in request expired. Please try again.",
     provider_not_supported: "That sign-in provider is not supported.",
   };

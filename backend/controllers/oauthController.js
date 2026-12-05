@@ -20,23 +20,14 @@ const providerSettings = {
         tokenUrl: "https://github.com/login/oauth/access_token",
         profileUrl: "https://api.github.com/user",
         scope: "read:user user:email"
-    },
-    linkedin: {
-        clientIdEnv: "LINKEDIN_CLIENT_ID",
-        clientSecretEnv: "LINKEDIN_CLIENT_SECRET",
-        authorizationUrl: "https://www.linkedin.com/oauth/v2/authorization",
-        tokenUrl: "https://www.linkedin.com/oauth/v2/accessToken",
-        profileUrl: "https://api.linkedin.com/v2/userinfo",
-        scope: "openid profile email"
     }
 };
 
 const providerIdFields = {
     google: "googleId",
-    github: "githubId",
-    linkedin: "linkedinId"
+    github: "githubId"
 };
-const selectedProviderIds = "+googleId +githubId +linkedinId";
+const selectedProviderIds = "+googleId +githubId";
 const OAUTH_EXCHANGE_TTL_MS = 60 * 1000;
 
 const getBackendUrl = () =>
